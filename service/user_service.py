@@ -4,6 +4,9 @@ from model.user import User
 from repository import user_repository
 
 async def create_user(user: User) -> User:
+    if user.age is not None and user.age < 0:
+        raise ValueError("Age must be greater than or equal to 0")
+
     return await user_repository.create_user(user)
 
 
@@ -16,6 +19,8 @@ async def get_all_users() -> List[User]:
 
 
 async def update_user(user_id: int, user: User) -> None:
+    if user.age is not None and user.age < 0:
+        raise ValueError("Age must be greater than or equal to 0")
     await user_repository.update_user(user_id, user)
 
 

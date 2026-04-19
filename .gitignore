@@ -5,3 +5,8 @@ resources/local_ssm.json
 *.pyc
 .env
 .vscode/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+Thumbs.db

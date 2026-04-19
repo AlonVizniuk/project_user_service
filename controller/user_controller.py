@@ -5,13 +5,19 @@ from service import user_service
 
 router = APIRouter(
     prefix="/user",
-    tags=["User"]
+    tags=["user"]
 )
 
 
 @router.post("/", response_model=User, status_code=status.HTTP_201_CREATED)
 async def create_user(user: User):
-    return await user_service.create_user(user)
+    try:
+        return await user_service.create_user(user)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(e)
+        )
 
 
 @router.get("/{user_id}", response_model=User)
@@ -29,10 +35,15 @@ async def get_all_users():
 async def update_user(user_id: int, user: User):
     existing_user = await user_service.get_user_by_id(user_id)
     if not existing_user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Can't update user with id {user_id}, user not found")
-    await user_service.update_user(user_id, user)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Can't update user with id {user_id}, user not found"
+        )
+    try:
+        await user_service.update_user(user_id, user)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     return await user_service.get_user_by_id(user_id)
-
 
 @router.post("/registration/{user_id}", response_model=User)
 async def toggle_registration(user_id: int):

@@ -1,6 +1,8 @@
 from typing import List, Optional
+from pymysql.err import IntegrityError
 from model.user import User
 from repository.database import database
+
 
 async def create_user(user: User) -> User:
     query = """
@@ -15,8 +17,16 @@ async def create_user(user: User) -> User:
         "address": user.address,
     }
 
-    user_id = await database.execute(query=query, values=values)
-    return await get_user_by_id(user_id)
+    try:
+        async with database.transaction():
+            await database.execute(query=query, values=values)
+            last_record_id = await database.fetch_one("SELECT LAST_INSERT_ID()")
+    except IntegrityError as e:
+        if e.args and e.args[0] == 1062:
+            raise ValueError(f"Email '{user.email}' already exists")
+        raise
+
+    return await get_user_by_id(last_record_id[0])
 
 
 async def get_user_by_id(user_id: int) -> Optional[User]:
@@ -52,7 +62,12 @@ async def update_user(user_id: int, user: User) -> None:
         "address": user.address,
     }
 
-    await database.execute(query=query, values=values)
+    try:
+        await database.execute(query=query, values=values)
+    except IntegrityError as e:
+        if e.args and e.args[0] == 1062:
+            raise ValueError(f"Email '{user.email}' already exists")
+        raise
 
 
 async def delete_user_by_id(user_id: int) -> None:
