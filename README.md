@@ -58,7 +58,7 @@ pip install -r requirements.txt
 docker compose up -d
 ```
 
-### 3. Run the FastAPI server
+### 3. Run the FastAPI server (in another terminal window)
 
 ```bash
 uvicorn main:app --reload
@@ -68,12 +68,6 @@ By default, the service runs on:
 
 ```text
 http://127.0.0.1:8000
-```
-
-Swagger UI:
-
-```text
-http://127.0.0.1:8000/docs
 ```
 
 ## Configuration
